@@ -160,8 +160,11 @@ $('f').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim(),msg=$
  if($('hp').value)return;
  bt.disabled=true;msg.textContent='Joining...';
  try{const r=await fetch(FORM,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:em,_subject:'GardAut waitlist signup',_template:'table',_captcha:'false',source:location.href,signed_up:new Date().toLocaleString()})});
-  if(!r.ok)throw 0;msg.textContent="You're on the list. We'll write when the first units are ready.";$('f').reset()}
- catch(err){msg.textContent="That didn't go through. Check your connection and try again."}
+  let j={};try{j=await r.json()}catch(x){}
+  const ok=r.ok&&String(j.success)!=='false';
+  if(!ok){msg.textContent='Not saved: '+(j.message||('the form service answered '+r.status))+'.';console.warn('FormSubmit',r.status,j);return}
+  msg.textContent="You're on the list. We'll write when the first units are ready.";$('f').reset()}
+ catch(err){console.warn('FormSubmit',err);msg.textContent=location.protocol==='file:'?'Sign-ups only work when the page is opened from a website, not as a file.':/claude\.ai|claudeusercontent/.test(location.hostname)?'Sign-ups only work on the live site, not this preview.':"That didn't go through. Check your connection and try again."}
  finally{bt.disabled=false}};
 }
 </script>
