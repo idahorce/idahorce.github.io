@@ -118,7 +118,7 @@ form input{flex:1 1 220px;min-height:50px;padding:0 16px;border:2px solid var(--
 footer{background:var(--deep);color:var(--lilac);padding:32px max(5vw,20px)} footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline} footer .mk{--cut:#2f092c} footer b{font:400 24px var(--disp);color:var(--white);margin-right:auto} footer a{color:inherit;padding:8px 0}
 </style>
 <section class="band" id="join"><div class="in split"><div><h2>Make sure your plants are cared for</h2><p style="margin-top:16px">We're building the first units now. Leave your email and we'll write when they're ready.</p></div>
-<form id="f" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email"><button class="btn">Join the waitlist</button><span id="msg" role="status"></span></form></div></section>
+<form id="f" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email"><input id="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><button class="btn">Join the waitlist</button><span id="msg" role="status"></span></form></div></section>
 <footer><div class="in"><b><svg class="mk" viewBox="0 0 208 208" aria-hidden="true"><use href="#lily"/></svg>GardAut</b><a href="#bloom">Back to the bud</a><a href="#data">Plant data</a><a href="#supply">Water supply</a></div></footer>
 
 <script>
@@ -154,7 +154,15 @@ const calc=()=>{const si=+$('m').value,n=+$('n').value,m=ML[si],w=+$('w').value,
 const PR=[[3,1,1],[6,1,2],[10,2,2],[25,0,4]],who=$('who'),mark=i=>[...who.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
 who.onclick=e=>{const x=e.target.closest('button');if(!x)return;const p=PR[+x.dataset.i];$('n').value=p[0];$('m').value=p[1];$('w').value=p[2];mark(+x.dataset.i);calc()};
 ['n','m','w'].forEach(i=>$(i).oninput=()=>{mark(-1);calc()});mark(1);calc();
-$('f').onsubmit=e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test($('em').value);$('msg').textContent=ok?"Sign-ups aren't open yet, so your email was not saved. Check back soon.":'Enter an email address, like name@example.com.'};
+const FORM='https://formsubmit.co/ajax/ryan@eaton.engineering';
+$('f').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim(),msg=$('msg'),bt=$('f').querySelector('button');
+ if(!/^\S+@\S+\.\S+$/.test(em)){msg.textContent='Enter an email address, like name@example.com.';return}
+ if($('hp').value)return;
+ bt.disabled=true;msg.textContent='Joining...';
+ try{const r=await fetch(FORM,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:em,_subject:'GardAut waitlist signup',_template:'table',_captcha:'false',source:location.href,signed_up:new Date().toLocaleString()})});
+  if(!r.ok)throw 0;msg.textContent="You're on the list. We'll write when the first units are ready.";$('f').reset()}
+ catch(err){msg.textContent="That didn't go through. Check your connection and try again."}
+ finally{bt.disabled=false}};
 }
 </script>
 <script>
